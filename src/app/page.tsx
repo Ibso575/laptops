@@ -1,65 +1,99 @@
 import Image from "next/image";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import HeroBanner from "@/components/HeroBanner";
+import ProductsCarousel from "@/components/ProductsCarousel";
+import ZipBanner from "@/components/ZipBanner";
+import CategorySection from "@/components/CategorySection";
+import BrandsBanner from "@/components/BrandsBanner";
+import InstagramSection from "@/components/InstagramSection";
+import TestimonialSection from "@/components/TestimonialSection";
+import { Product } from "@/types";
 
-export default function Home() {
+// Fetch data from DummyJSON
+async function getProducts(category?: string, limit: number = 20): Promise<Product[]> {
+  await new Promise(resolve => setTimeout(resolve, 1000)); // Artificial delay for testing
+  try {
+    const url = category 
+      ? `https://dummyjson.com/products/category/${category}?limit=${limit}`
+      : `https://dummyjson.com/products?limit=${limit}`;
+      
+    const res = await fetch(url, {
+      next: { revalidate: 3600 }, // Cache for 1 hour
+    });
+    if (!res.ok) {
+      throw new Error("Failed to fetch data");
+    }
+    const data = await res.json();
+    return data.products;
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const allProducts = await getProducts(undefined, 50);
+  const laptopProducts = await getProducts("laptops", 20);
+  
+  // Create slices for different sections to ensure they are not empty
+  const newProducts = allProducts.slice(0, 10);
+  const customBuilds = laptopProducts.length > 0 ? laptopProducts.slice(0, 5) : allProducts.slice(10, 15);
+  const msiLaptops = laptopProducts.length > 5 ? laptopProducts.slice(5, 10) : allProducts.slice(15, 20);
+  const desktops = allProducts.slice(20, 25);
+  const monitors = allProducts.slice(25, 30);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="min-h-screen flex flex-col font-sans bg-white overflow-x-hidden">
+      <Header />
+
+      <HeroBanner />
+      
+      <main className="flex-grow w-full">
+        <ProductsCarousel title="New Products" products={newProducts} />
+        
+        <ZipBanner />
+
+        <CategorySection 
+          title="Custom Builds"
+          tabs={["MSI GS Series", "MSI GT Series", "MSI GL Series", "MSI GE Series"]}
+          bannerImage="https://images.unsplash.com/photo-1587831990711-23ca6441447b?q=80&w=1000&auto=format&fit=crop"
+          bannerTitle="Custom Builds"
+          products={customBuilds}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        <CategorySection 
+          title="MSI Laptops"
+          tabs={["MSI GS Series", "MSI GT Series", "MSI GL Series", "MSI GE Series"]}
+          bannerImage="https://images.unsplash.com/photo-1625842268584-8f3296236761?q=80&w=1000&auto=format&fit=crop"
+          bannerTitle="MSI Laptops"
+          products={msiLaptops}
+        />
+
+        <CategorySection 
+          title="Desktops"
+          tabs={["MSI Infinite Series", "MSI Trident", "MSI Aegis", "MSI Nightblade"]}
+          bannerImage="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?q=80&w=1000&auto=format&fit=crop"
+          bannerTitle="Desktops"
+          products={desktops}
+        />
+
+        <CategorySection 
+          title="Gaming Monitors"
+          tabs={["MSI Optix Series", "MSI MAG Series", "MSI MPG Series"]}
+          bannerImage="https://images.unsplash.com/photo-1542393545-10f5cde2c810?q=80&w=1000&auto=format&fit=crop"
+          bannerTitle="Gaming Monitors"
+          products={monitors}
+        />
+
+        <BrandsBanner />
+        
+        <InstagramSection />
+        
+        <TestimonialSection />
       </main>
+
+      <Footer />
     </div>
   );
 }
